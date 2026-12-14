@@ -357,14 +357,14 @@ def highlight_winner_row(df, winner_name):
 
 
 def render_stepper(current_step):
-    """Render a top progress bar with checkmarks on completed steps."""
+    """Render a clickable top progress bar with checkmarks on completed steps."""
     steps = [
         ("welcome", "1. Welcome"),
-        ("problem", "2. Problem Definition"),
-        ("method",  "3. Select Method"),
-        ("ahp",     "4. Method 1: AHP"),
-        ("emv",     "5. Method 2: Uncertainty & EMV"),
-        ("compare", "6. Comparison & Recommendation"),
+        ("problem", "2. Problem"),
+        ("method",  "3. Method"),
+        ("ahp",     "4. AHP"),
+        ("emv",     "5. EMV"),
+        ("compare", "6. Compare"),
     ]
     # Filter steps based on chosen method
     choice = st.session_state.method_choice
@@ -375,15 +375,37 @@ def render_stepper(current_step):
             steps = [s for s in steps if s[0] not in ("ahp", "compare")]
 
     current_idx = next((idx for idx, s in enumerate(steps) if s[0] == current_step), 0)
-    pills = []
-    for idx, (key, label) in enumerate(steps):
-        if idx < current_idx:
-            pills.append(f'<span class="dss-step-done">✓ {label}</span>')
-        elif key == current_step:
-            pills.append(f'<span class="dss-step-active">{label}</span>')
+    problem_ready = bool(st.session_state.company.strip() and st.session_state.problem.strip())
+    both_done = (st.session_state.ahp_res is not None and st.session_state.emv_res is not None)
+
+    cols = st.columns(len(steps))
+    for idx, (col, (key, label)) in enumerate(zip(cols, steps)):
+        is_current = (key == current_step)
+        is_done = (idx < current_idx)
+
+        # Determine if this step can be jumped to directly
+        if key in ("welcome", "problem") or is_done or is_current:
+            can_click = True
+        elif key in ("method", "ahp", "emv"):
+            can_click = problem_ready
+        elif key == "compare":
+            can_click = both_done
         else:
-            pills.append(f'<span class="dss-step">{label}</span>')
-    st.markdown(f'<div class="dss-stepper">{"".join(pills)}</div>', unsafe_allow_html=True)
+            can_click = False
+
+        btn_text = f"✓ {label}" if is_done else label
+        btn_type = "primary" if is_current else "secondary"
+        with col:
+            if st.button(
+                btn_text,
+                key=f"nav_step_{key}",
+                type=btn_type,
+                disabled=not can_click,
+                use_container_width=True,
+            ):
+                if not is_current:
+                    st.session_state.step = key
+                    st.rerun()
 
 
 def reset_wizard():
