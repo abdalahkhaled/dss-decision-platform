@@ -240,10 +240,36 @@ st.markdown(
             background: linear-gradient(135deg, {PRIMARY} 0%, #274773 100%);
             color: #FFFFFF !important;
             padding: 0.38rem 0.9rem;
-            border-radius: 20px;
+            border-radius: 999px;
             font-size: 0.84rem;
             font-weight: 600;
             animation: activePulse 2.2s infinite;
+        }}
+        /* Clickable Stepper Pills: true oval shape + blended Nile Paper gradients */
+        [class*="st-key-nav_step_"] button {{
+            border-radius: 999px !important;
+            padding: 0.38rem 0.85rem !important;
+            min-height: 2.15rem !important;
+            font-size: 0.82rem !important;
+            font-weight: 600 !important;
+            transition: transform 0.2s ease, box-shadow 0.2s ease !important;
+        }}
+        [class*="st-key-nav_step_"] button[kind="primary"] {{
+            background: linear-gradient(135deg, {PRIMARY} 0%, #2F507D 65%, {ACCENT} 145%) !important;
+            color: #FFFFFF !important;
+            border: none !important;
+            box-shadow: 0 4px 12px rgba(29, 53, 87, 0.22) !important;
+        }}
+        [class*="st-key-nav_step_"] button[kind="secondary"] {{
+            background: linear-gradient(135deg, {SECONDARY_BG} 0%, rgba(232, 179, 74, 0.34) 100%) !important;
+            color: {PRIMARY} !important;
+            border: 1.5px solid rgba(29, 53, 87, 0.28) !important;
+        }}
+        [class*="st-key-nav_step_"] button:disabled {{
+            background: linear-gradient(135deg, {SECONDARY_BG} 0%, {BG} 100%) !important;
+            color: {TEXT} !important;
+            border: 1px solid rgba(29, 53, 87, 0.12) !important;
+            opacity: 0.58 !important;
         }}
         .dss-badge-ok {{
             display: inline-block;
